@@ -44,7 +44,7 @@
     .nav-links { display: flex; gap: 2rem; }
     .nav-links a { font-size: 0.78rem; color: var(--muted); text-decoration: none; }
     .nav-links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 6px; }
-    .intro { position: relative; display: grid; isolation: isolate; overflow: clip; background: #2067AC; }
+    .intro { position: relative; display: grid; isolation: isolate; overflow: clip;  }
     .intro-content { grid-area: 1 / 1; min-width: 0; z-index: 0; }
     .intro-art {
       grid-area: 1 / 1;
@@ -56,9 +56,10 @@
       z-index: -1;
       pointer-events: none;
       overflow: hidden;
-      background: #2067AC;
+      
     }
     .scene-img { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+    .scene-fallback { z-index: -2; }
     section { padding: 6rem 0; scroll-margin-top: 5rem; }
     .hero {
       position: relative;
@@ -386,6 +387,7 @@
 
     <div class="intro" id="intro">
       <div class="intro-art" id="scene" aria-hidden="true">
+        <img class="scene-img scene-fallback" src="sky.jpg" width="576" height="1024" alt="" />
         <img class="scene-img" id="sky-img" src="sky.jpg" width="576" height="1024" alt="" />
       </div>
       <div class="intro-content">
