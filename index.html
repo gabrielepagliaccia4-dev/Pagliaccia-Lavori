@@ -640,7 +640,7 @@
         const bounds = closing.getBoundingClientRect();
         const start = window.scrollY + bounds.top - height * 0.52;
         const maximumScroll = document.documentElement.scrollHeight - height;
-        const end = Math.max(start + 1, attivita.getBoundingClientRect().top + window.scrollY - height);
+        const end = Math.max(start + 1, document.getElementById('opere').getBoundingClientRect().bottom + window.scrollY - height);
         const range = Math.max(1, end - start);
         const fall = reducedMotion.matches ? 0 : clamp((window.scrollY - start) / range);
         const target = Math.max(0, bounds.height - Math.min(80, height * 0.1));
