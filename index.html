@@ -22,7 +22,6 @@
     body {
       font-family: 'Inter', system-ui, sans-serif;
       color: var(--text);
-      background: var(--bg);
       line-height: 1.7;
     }
     ::selection { background: var(--ivory); color: var(--bg); }
@@ -723,7 +722,7 @@
         const width = scene.clientWidth, height = scene.clientHeight;
         if (!width || !height) return;
         const start = pageTop(intro);
-        const end = Math.max(start + 1, document.documentElement.scrollHeight - height);
+        const end = Math.max(start + 1, attivita.getBoundingClientRect().top + window.scrollY - height);
         const progress = reducedMotion.matches ? 0 : clamp((window.scrollY - start) / (end - start));
         const s = Math.max(width / W, height / H);
         const top = (height - H * s) / 2;
