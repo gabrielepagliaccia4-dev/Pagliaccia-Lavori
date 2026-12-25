@@ -22,6 +22,7 @@
     body {
       font-family: 'Inter', system-ui, sans-serif;
       color: var(--text);
+      background: var(--bg);
       line-height: 1.7;
     }
     ::selection { background: var(--ivory); color: var(--bg); }
@@ -237,7 +238,7 @@
       color: var(--muted);
     }
     .work-number { font-size: 0.65rem; letter-spacing: 0.12em; }
-    #attivita { position: relative; border-top: 1px solid var(--border); padding-top: 1.5rem; }
+    #attivita { position: relative; background: #0b0e14; border-top: 1px solid var(--border); padding-top: 1.5rem; }
 
       top: 0;
       left: 50%;
@@ -640,7 +641,7 @@
         const bounds = closing.getBoundingClientRect();
         const start = window.scrollY + bounds.top - height * 0.52;
         const maximumScroll = document.documentElement.scrollHeight - height;
-        const end = Math.max(start + 1, document.documentElement.scrollHeight - height);
+        const end = Math.max(start + 1, attivita.getBoundingClientRect().top + window.scrollY - height);
         const range = Math.max(1, end - start);
         const fall = reducedMotion.matches ? 0 : clamp((window.scrollY - start) / range);
         const target = Math.max(0, bounds.height - Math.min(80, height * 0.1));
