@@ -45,9 +45,6 @@
     .nav-links { display: flex; gap: 2rem; }
     .nav-links a { font-size: 0.78rem; color: var(--muted); text-decoration: none; }
     .nav-links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 6px; }
-    .banner { position: relative; padding-top: 4.4rem; overflow: hidden; background: var(--bg); }
-    .banner-inner { position: relative; width: max(100%, 640px); line-height: 0; }
-    .banner-inner img { display: block; width: 100%; height: auto; }
     .intro { position: relative; display: grid; isolation: isolate; overflow: clip; }
     .intro-content { grid-area: 1 / 1; min-width: 0; z-index: 0; }
     .intro-art {
@@ -63,13 +60,6 @@
       background: #d8dccb;
     }
     .scene-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .scene-layer, .scene-fog, .scene-river { visibility: hidden; }
-    .scene-river { will-change: transform; }
-    .river-sharp { -webkit-mask-image: linear-gradient(180deg, #000 var(--reveal, 0%), transparent calc(var(--reveal, 0%) + 14%)); mask-image: linear-gradient(180deg, #000 var(--reveal, 0%), transparent calc(var(--reveal, 0%) + 14%)); }
-    .river-on .scene-river { visibility: visible; }
-    .scene-layer { will-change: transform; object-fit: fill; }
-    .scene-moving .scene-layer, .scene-moving .scene-fog { visibility: visible; }
-    .scene-moving .scene-photo { visibility: hidden; }
     section { padding: 6rem 0; scroll-margin-top: 5rem; }
     .hero {
       position: relative;
@@ -249,8 +239,7 @@
     }
     .work-number { font-size: 0.65rem; letter-spacing: 0.12em; }
     #attivita { position: relative; background: #0b0e14; border-top: 1px solid var(--border); padding-top: 1.5rem; }
-    .glass-line {
-      position: absolute;
+
       top: 0;
       left: 50%;
       z-index: 2;
@@ -271,8 +260,7 @@
       -webkit-backdrop-filter: blur(6px) saturate(1.6);
       opacity: var(--line-opacity, 1);
     }
-    .glass-line::after {
-      content: '';
+
       position: absolute;
       inset: 12% 3% auto;
       height: 30%;
@@ -329,13 +317,12 @@
     }
     @media (max-width: 540px) {
       .wrap { width: calc(100% - 2.5rem); }
-      nav { padding: 0.9rem 0; }
+      nav { padding: 1.25rem 0; }
       nav .wrap { flex-wrap: wrap; justify-content: center; gap: 0.55rem; }
       .nav-links { gap: 1.5rem; }
       .nav-links a { font-size: 0.7rem; }
       section { padding: 4rem 0; scroll-margin-top: 6.5rem; }
       .hero { padding: 3rem 0 4rem; }
-      .banner { padding-top: 3.6rem; }
       h1 { font-size: clamp(2.45rem, 10.6vw, 3.5rem); line-height: 1.07; }
       .home-card { padding: 1.6rem 1.3rem; }
       .hero-copy { margin-top: 2rem; padding: 1.2rem; }
@@ -357,7 +344,6 @@
       footer .wrap { flex-direction: column; gap: 0.75rem; }
     }
     @media (max-width: 359px) {
-      .banner { padding-top: 5.4rem; }
     }
     @supports (animation-timeline: view()) {
       @keyframes work-entry {
@@ -398,20 +384,10 @@
   </nav>
 
   <main>
-    <header class="banner" id="banner">
-      <div class="banner-inner">
-        <img src="banner.jpg" width="1024" height="160" alt="Pagliaccia Lavori - Scientia et actio" />
-      </div>
-    </header>
 
     <div class="intro" id="intro">
       <div class="intro-art" id="scene" aria-hidden="true">
-        <img class="scene-img scene-river" id="river-blur" src="river-blur.jpg" width="450" height="675" alt="" />
-        <img class="scene-img scene-river river-sharp" id="river-sharp" src="river.jpg" width="450" height="675" alt="" />
-        <img class="scene-img scene-fog" id="forest-fog" src="forest-fog.jpg" width="539" height="810" alt="" />
-        <img class="scene-img scene-layer" id="forest-top" src="forest-top.webp" width="539" height="810" alt="" />
-        <img class="scene-img scene-layer" id="forest-bottom" src="forest-bottom.webp" width="539" height="810" alt="" />
-        <img class="scene-img scene-photo" src="forest.jpg" width="539" height="810" alt="" />
+        <img class="scene-img" id="sky-img" src="sky.jpg" width="576" height="1024" alt="" />
       </div>
       <div class="intro-content">
       <section class="hero" id="home">
@@ -461,7 +437,6 @@
     </div>
 
     <section id="attivita">
-      <span class="glass-line" id="glass-line" aria-hidden="true"></span>
       <div class="wrap">
         <div class="excavator-stage" aria-hidden="true">
           <svg id="excavator" viewBox="0 0 400 236" fill="currentColor" focusable="false">
@@ -732,90 +707,29 @@
     (() => {
       const intro = document.getElementById('intro');
       const scene = document.getElementById('scene');
-      const fog = document.getElementById('forest-fog');
-      const layers = [document.getElementById('forest-top'), document.getElementById('forest-bottom')];
-      const gallery = document.getElementById('gallery');
-      const riverImages = [document.getElementById('river-blur'), document.getElementById('river-sharp')];
-      const works = [...gallery.querySelectorAll('.work')];
-      const RW = 450, RH = 675;
-      const line = document.getElementById('glass-line');
+      const sky = document.getElementById('sky-img');
       const hero = document.getElementById('home');
       const card = hero.querySelector('.home-card');
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const clamp = value => Math.max(0, Math.min(1, value));
       const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
       const pageTop = element => element.getBoundingClientRect().top + window.scrollY;
-      const W = 539, H = 810, PX = 270, PY = 400, EDGE = 95;
-      const NX = -0.4067, NY = -0.9135;
+      const W = 576, H = 1024;
       let frame = 0;
-
-      function covers(scale, angle, shift, width, height, s, px, py) {
-        const cos = Math.cos(-angle), sin = Math.sin(-angle);
-        const ox = (width - W * s) / 2, oy = (height - H * s) / 2;
-        for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) {
-          const dx = width * i / 12 - px, dy = height * j / 12 - py;
-          for (const sign of [1, -1]) {
-            const lx = (cos * dx - sin * dy - sign * NX * shift) / scale;
-            const ly = (sin * dx + cos * dy - sign * NY * shift) / scale;
-            if ((lx * NX + ly * NY) * sign < EDGE * s) continue;
-            const ix = (px + lx - ox) / s, iy = (py + ly - oy) / s;
-            if (ix < 0 || iy < 0 || ix > W || iy > H) return false;
-          }
-        }
-        return true;
-      }
 
       function render() {
         frame = 0;
         const width = scene.clientWidth, height = scene.clientHeight;
         if (!width || !height) return;
         const start = pageTop(intro);
-        const end = Math.max(start + 1, pageTop(gallery) + gallery.offsetHeight / 2 - height / 2);
+        const end = Math.max(start + 1, pageTop(intro) + intro.offsetHeight - height);
         const progress = reducedMotion.matches ? 0 : clamp((window.scrollY - start) / (end - start));
         const s = Math.max(width / W, height / H);
-        const px = (width - W * s) / 2 + PX * s, py = (height - H * s) / 2 + PY * s;
-        const turn = smooth(progress / 0.55);
-        const slide = clamp((progress - 0.55) / 0.45);
-        const angle = -66 * turn * Math.PI / 180;
-        const open = Math.max(width, height) * 0.08 * turn;
-        let low = 1, high = 4;
-        if (covers(1, angle, open, width, height, s, px, py)) high = 1;
-        else for (let k = 0; k < 14; k++) { const mid = (low + high) / 2; if (covers(mid, angle, open, width, height, s, px, py)) high = mid; else low = mid; }
-        const shift = open + (width / 2 + 300 * s * high) * slide * slide;
-        const box = { left: `${((width - W * s) / 2).toFixed(2)}px`, top: `${((height - H * s) / 2).toFixed(2)}px`, width: `${(W * s).toFixed(2)}px`, height: `${(H * s).toFixed(2)}px` };
-        layers.forEach((layer, index) => {
-          const sign = index ? -1 : 1;
-          Object.assign(layer.style, box);
-          layer.style.transformOrigin = `${(PX * s).toFixed(2)}px ${(PY * s).toFixed(2)}px`;
-          layer.style.transform = `rotate(${angle.toFixed(5)}rad) translate(${(sign * NX * shift).toFixed(2)}px, ${(sign * NY * shift).toFixed(2)}px) scale(${high.toFixed(4)})`;
-        });
-        fog.style.filter = slide > 0 ? `blur(${(slide * 14).toFixed(2)}px)` : '';
-        scene.classList.toggle('scene-moving', progress > 0);
-        const riverEnd = Math.max(end + 1, pageTop(intro) + intro.offsetHeight - height);
-        const river = reducedMotion.matches ? 0 : clamp((window.scrollY - end) / (riverEnd - end));
-        const rs = Math.max(width / RW, height / RH) * 1.12;
-        riverImages.forEach(image => Object.assign(image.style, {
-          objectFit: 'fill',
-          left: `${((width - RW * rs) / 2).toFixed(2)}px`,
-          top: '0px',
-          width: `${(RW * rs).toFixed(2)}px`,
-          height: `${(RH * rs).toFixed(2)}px`,
-          transform: `translate3d(0, ${(-(RH * rs - height) * river).toFixed(2)}px, 0)`
-        }));
-        riverImages[1].style.setProperty('--reveal', `${(-14 + 114 * clamp((river - 0.08) / 0.92)).toFixed(2)}%`);
-        fog.style.opacity = (1 - smooth(river / 0.35)).toFixed(3);
-        scene.classList.toggle('river-on', progress >= 1);
-        const lineProgress = reducedMotion.matches ? 1 : clamp((window.scrollY - riverEnd) / (height * 0.6));
-        const grow = smooth(lineProgress);
-        line.style.setProperty('--line-width', `${(grow * 100).toFixed(3)}%`);
-        line.style.setProperty('--line-height', `${(2 + 6 * smooth((lineProgress - 0.35) / 0.65)).toFixed(3)}px`);
-        line.style.setProperty('--line-opacity', lineProgress > 0 ? '1' : '0');
-        works.forEach(work => {
-          const box = work.getBoundingClientRect();
-          if (box.bottom < -200 || box.top > height + 200) return;
-          const offset = reducedMotion.matches ? 0 : ((box.top + box.height / 2) / height - 0.5) * -60;
-          work.style.setProperty('--float', `${offset.toFixed(2)}px`);
-        });
+        const top = (height - H * s) / 2;
+        sky.style.top = `${(top - (H * s - height) * progress).toFixed(2)}px`;
+        sky.style.height = `${(H * s).toFixed(2)}px`;
+        sky.style.left = `${((width - W * s) / 2).toFixed(2)}px`;
+        sky.style.width = `${(W * s).toFixed(2)}px`;
         const lift = reducedMotion.matches ? 0 : clamp(-hero.getBoundingClientRect().top / hero.offsetHeight);
         card.style.setProperty('--lift', `${(-90 * lift).toFixed(2)}px`);
         card.style.setProperty('--lift-scale', (1 + 0.05 * lift).toFixed(4));
@@ -825,7 +739,7 @@
         if (!frame) frame = requestAnimationFrame(render);
       }
 
-      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('scroll', schedule, { passive: true });      window.addEventListener('scroll', schedule, { passive: true });
       window.addEventListener('resize', schedule, { passive: true });
       reducedMotion.addEventListener('change', schedule);
       if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(intro);
