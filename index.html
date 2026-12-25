@@ -706,6 +706,7 @@
 
     (() => {
       const intro = document.getElementById('intro');
+      const attivita = document.getElementById('attivita');
       const scene = document.getElementById('scene');
       const sky = document.getElementById('sky-img');
       const hero = document.getElementById('home');
@@ -722,7 +723,7 @@
         const width = scene.clientWidth, height = scene.clientHeight;
         if (!width || !height) return;
         const start = pageTop(intro);
-        const end = Math.max(start + 1, pageTop(intro) + intro.offsetHeight - height);
+        const end = Math.max(start + 1, pageTop(attivita) - height);
         const progress = reducedMotion.matches ? 0 : clamp((window.scrollY - start) / (end - start));
         const s = Math.max(width / W, height / H);
         const top = (height - H * s) / 2;
