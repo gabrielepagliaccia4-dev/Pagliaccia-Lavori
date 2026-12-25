@@ -705,48 +705,7 @@
       renderExcavator();
     })();
 
-    (() => {
-      const intro = document.getElementById('intro');
-      const attivita = document.getElementById('attivita');
-      const scene = document.getElementById('scene');
-      const sky = document.getElementById('sky-img');
-      const hero = document.getElementById('home');
-      const card = hero.querySelector('.home-card');
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      const clamp = value => Math.max(0, Math.min(1, value));
-      const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
-      const pageTop = element => element.getBoundingClientRect().top + window.scrollY;
-      const W = 576, H = 1024;
-      let frame = 0;
-
-      function render() {
-        frame = 0;
-        const width = scene.clientWidth, height = scene.clientHeight;
-        if (!width || !height) return;
-        const start = pageTop(intro);
-        const end = Math.max(start + 1, attivita.getBoundingClientRect().top + window.scrollY - height);
-        const progress = reducedMotion.matches ? 0 : clamp((window.scrollY - start) / (end - start));
-        const s = Math.max(width / W, height / H);
-        const top = (height - H * s) / 2;
-        sky.style.top = `${(top - (H * s - height) * progress).toFixed(2)}px`;
-        sky.style.height = `${(H * s).toFixed(2)}px`;
-        sky.style.left = `${((width - W * s) / 2).toFixed(2)}px`;
-        sky.style.width = `${(W * s).toFixed(2)}px`;
-        const lift = reducedMotion.matches ? 0 : clamp(-hero.getBoundingClientRect().top / hero.offsetHeight);
-        card.style.setProperty('--lift', `${(-90 * lift).toFixed(2)}px`);
-        card.style.setProperty('--lift-scale', (1 + 0.05 * lift).toFixed(4));
-      }
-
-      function schedule() {
-        if (!frame) frame = requestAnimationFrame(render);
-      }
-
-      window.addEventListener('scroll', schedule, { passive: true });      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
-      reducedMotion.addEventListener('change', schedule);
-      if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(intro);
-      render();
-    })();
+;
     (() => {
       const viewer = document.getElementById('viewer');
       const track = document.getElementById('viewer-track');
